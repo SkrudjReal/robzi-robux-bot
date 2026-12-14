@@ -1,0 +1,26 @@
+-- MySQL 8+ initial schema for gtg-bot-template
+CREATE TABLE IF NOT EXISTS users (
+    id            BIGINT PRIMARY KEY,
+    access_hash   BIGINT NOT NULL DEFAULT 0,
+    username      VARCHAR(128) NOT NULL DEFAULT '',
+    first_name    VARCHAR(255) NOT NULL DEFAULT '',
+    last_name     VARCHAR(255) NOT NULL DEFAULT '',
+    language_code VARCHAR(16) NOT NULL DEFAULT '',
+    is_premium    BOOLEAN NOT NULL DEFAULT FALSE,
+    is_admin      BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS chats (
+    id          BIGINT PRIMARY KEY,
+    access_hash BIGINT NOT NULL DEFAULT 0,
+    kind        VARCHAR(32) NOT NULL,
+    title       VARCHAR(255) NOT NULL DEFAULT '',
+    username    VARCHAR(128) NOT NULL DEFAULT '',
+    status      VARCHAR(32) NOT NULL DEFAULT 'active',
+    added_by    BIGINT NOT NULL DEFAULT 0,
+    joined_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_chats_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with race detector
+        run: go test -race ./...
+
+      - name: Release build (canonical script, linux/amd64)
+        run: sh scripts/release.sh dist
+
+      - name: Release checks (artifact scan, embed allowlist, app/emoji-pick separation)
+        run: go test ./internal/releasecheck/ ./internal/webapp/
+
+      - name: Cross-compile windows/amd64
+        run: CGO_ENABLED=0 GOOS=windows GOARCH=amd64 GOWORK=off go build ./...

@@ -1,0 +1,150 @@
+# ==============================================================================
+# Official GitHub gitignore templates (fetched & merged):
+# - https://github.com/github/gitignore/blob/main/Go.gitignore
+# - https://github.com/github/gitignore/blob/main/Global/Windows.gitignore
+# - https://github.com/github/gitignore/blob/main/Global/Linux.gitignore
+# - https://github.com/github/gitignore/blob/main/Global/macOS.gitignore
+# - https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+# - https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+# ==============================================================================
+
+# --- Go (Go.gitignore) ---
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.html
+coverage.txt
+coverage.xml
+*.coverprofile
+profile.cov
+go.work
+go.work.sum
+.env
+
+# --- OS: Windows / Linux / macOS ---
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+*~
+.fuse_hidden*
+.directory
+.Trash/
+.Trash-*
+.nfs*
+nohup.out
+.DS_Store
+.localized
+__MACOSX/
+.AppleDouble
+.LSOverride
+._*
+
+# --- Editors: VS Code & JetBrains ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+!*.code-workspace
+*.vsix
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+.idea/**/shelf
+.idea/**/dataSources/
+.idea/**/dataSources.ids
+.idea/**/dataSources.local.xml
+.idea/**/sqlDataSources.xml
+.idea/**/aws.xml
+.idea/**/mongoSettings.xml
+.idea/**/dbnavigator.xml
+.idea/kubernetes/configs/kubeconfig_*
+.idea/**/httpRequests
+http-client.private.env.json
+*.iws
+out/
+
+# ==============================================================================
+# Project-specific exclusions (secrets, MTProto sessions, AI OAuth homes, build)
+# ==============================================================================
+.env.*
+!.env.example
+*.local.env
+
+# MTProto encrypted vaults, sessions, locks & runtime data
+data/
+data_test_backup_*/
+data_backup*/
+*cookies*.json
+*robux-state*.json
+*.session
+*.session-journal
+*.vault
+*.bin
+*.lock
+*.proc.lock
+*.sha256
+session.txt
+
+# Isolated AI OAuth HOME directories & credentials
+ai-homes/
+.codex/
+.gemini/
+auth.json
+*oauth-token*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Logs, caches & build artifacts
+bin/
+dist/
+build/
+tmp/
+*.log
+*.prof
+*.pprof
+graphify-out/
+
+# Local settings, credentials and private Telegram state
+/config.local.*
+/secrets/
+/secrets.json
+/credentials.json
+/sessions/
+*.session-wal
+*.session-shm
+*.session.bak
+/browser-profiles/
+/profiles/browser/
+/conversations/
+/exports/
+/private-media/
+
+# Local tools and untracked builds
+/.cache/
+/.local/
+/.venv/
+node_modules/
+/vendor/
+/bot
+/emoji-pick
+/robzi-robux-bot
+/robzi-robux-bot-linux

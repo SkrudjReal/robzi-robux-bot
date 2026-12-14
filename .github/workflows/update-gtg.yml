@@ -1,0 +1,72 @@
+name: Update GTG Dependency
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-gtg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check for newer github.com/i-execute/GTG release
+        id: bump
+        run: |
+          OLD_VER=$(go list -m -f '{{.Version}}' github.com/i-execute/GTG)
+          go get github.com/i-execute/GTG@latest
+          go mod tidy
+          NEW_VER=$(go list -m -f '{{.Version}}' github.com/i-execute/GTG)
+          echo "old=${OLD_VER}" >> "$GITHUB_OUTPUT"
+          echo "new=${NEW_VER}" >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- go.mod go.sum; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify build and race tests
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          go vet ./...
+          go test -race ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build ./...
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./...
+
+      - name: Open or update Pull Request
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OLD_VER: ${{ steps.bump.outputs.old }}
+          NEW_VER: ${{ steps.bump.outputs.new }}
+        run: |
+          BRANCH="chore/update-gtg"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add go.mod go.sum
+          git commit -m "chore(deps): bump github.com/i-execute/GTG from ${OLD_VER} to ${NEW_VER}"
+          git push --force-with-lease origin "$BRANCH"
+          if gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' | grep -qE '^[0-9]+$'; then
+            gh pr edit "$BRANCH" \
+              --title "chore(deps): bump GTG to ${NEW_VER}" \
+              --body "Automated update of \`github.com/i-execute/GTG\` from \`${OLD_VER}\` to \`${NEW_VER}\`. Verified with \`go vet\`, \`go test -race ./...\`, and \`linux/amd64\` + \`windows/amd64\` builds."
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "chore(deps): bump GTG to ${NEW_VER}" \
+              --body "Automated update of \`github.com/i-execute/GTG\` from \`${OLD_VER}\` to \`${NEW_VER}\`. Verified with \`go vet\`, \`go test -race ./...\`, and \`linux/amd64\` + \`windows/amd64\` builds."
+          fi
