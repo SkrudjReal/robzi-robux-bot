@@ -11,6 +11,7 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+	"unicode/utf8"
 )
 
 func TestParseCookiesFormats(t *testing.T) {
@@ -501,6 +502,16 @@ func TestPerLotAndAutoPreserveRelistModes(t *testing.T) {
 	}
 	if m := store.ResolveEffectiveRelistMode("slug-free-160", false); m != RelistFree {
 		t.Fatalf("expected fallback free, got %q", m)
+	}
+}
+
+func TestTruncateUTF8Safe(t *testing.T) {
+	s := "В ПРОФИЛЕ ДЕШЕВЛЕ❗️240 ROBUX 🚀 АВТОВЫДАЧА 24/7🚀 МОМЕНТАЛЬНО <tag> & еще текст"
+	for _, n := range []int{10, 20, 40, 80} {
+		out := truncate(s, n)
+		if !utf8.ValidString(out) {
+			t.Fatalf("truncate(%d) produced invalid UTF-8: %q", n, out)
+		}
 	}
 }
 

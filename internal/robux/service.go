@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"html"
 	"log/slog"
 	"strconv"
 	"strings"
@@ -300,7 +301,7 @@ func (s *Service) pollNewOrders(ctx context.Context) error {
 			})
 			s.sendAlert(ctx, fmt.Sprintf(
 				"❌ <b>Ошибка создания выдачи rbxgate</b>\nЗаказ: <code>%s</code> (%d R$)\nПричина: <code>%s</code>",
-				o.OrderID, robuxAmount, truncate(err.Error(), 240),
+				html.EscapeString(o.OrderID), robuxAmount, html.EscapeString(truncate(err.Error(), 240)),
 			))
 			continue
 		}
@@ -416,7 +417,7 @@ func (s *Service) maybeAutoRelist(ctx context.Context, orderID, goodSlug, title 
 	if snap.DryRun && isPremium {
 		s.sendAlert(ctx, fmt.Sprintf(
 			"ℹ️ <b>DRY-RUN: платное премиум-перевыставление пропущено</b>\nЛот: <code>%s</code>\nПереключи режим в LIVE, чтобы списался премиум.",
-			truncate(title, 80),
+			html.EscapeString(truncate(title, 80)),
 		))
 		return false
 	}
@@ -430,7 +431,7 @@ func (s *Service) maybeAutoRelist(ctx context.Context, orderID, goodSlug, title 
 		}
 		s.sendAlert(ctx, fmt.Sprintf(
 			"⚠️ <b>Не удалось перевыставить лот (%s)</b>\nЛот: <code>%s</code>\nОшибка: <code>%s</code>",
-			tariff, truncate(title, 80), truncate(err.Error(), 220),
+			tariff, html.EscapeString(truncate(title, 80)), html.EscapeString(truncate(err.Error(), 220)),
 		))
 		return false
 	}
@@ -444,7 +445,7 @@ func (s *Service) maybeAutoRelist(ctx context.Context, orderID, goodSlug, title 
 	}
 	s.sendAlert(ctx, fmt.Sprintf(
 		"♻️ <b>Лот перевыставлен (%s)</b>\n<code>%s</code>",
-		tariff, truncate(title, 80),
+		tariff, html.EscapeString(truncate(title, 80)),
 	))
 	return isPremium
 }
@@ -513,7 +514,7 @@ func (s *Service) pollActiveDeliveries(ctx context.Context) {
 			})
 			s.sendAlert(ctx, fmt.Sprintf(
 				"❌ <b>Выдача %s</b>\nrobzi: <code>%s</code> (%d R$)\nПричина: <code>%s</code>",
-				pOrder.Status, rec.RobziOrderID, rec.RobuxAmount, coalesce(pOrder.FailureReason, "unknown"),
+				html.EscapeString(pOrder.Status), html.EscapeString(rec.RobziOrderID), rec.RobuxAmount, html.EscapeString(coalesce(pOrder.FailureReason, "unknown")),
 			))
 
 		case "processing":
