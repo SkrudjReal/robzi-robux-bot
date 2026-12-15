@@ -56,10 +56,51 @@ func (e *Engine) adminRecipients() []int64 {
 
 func (e *Engine) NotifyAdmins(ctx context.Context, htmlText string) {
 	for _, id := range e.adminRecipients() {
-		if err := e.SendHTML(ctx, id, htmlText, nil); err != nil {
+		if err := sendWithReconnectRetry(ctx, func() error {
+			return e.SendHTML(ctx, id, htmlText, nil)
+		}); err != nil {
 			e.log.Warn("failed to notify admin", "admin_id", id, "err", err)
 		}
 	}
+}
+
+func sendWithReconnectRetry(ctx context.Context, send func() error) error {
+	return retrySend(ctx, []time.Duration{
+		1500 * time.Millisecond,
+		2 * time.Second,
+		2500 * time.Millisecond,
+		3 * time.Second,
+	}, send)
+}
+
+func retrySend(ctx context.Context, backoffs []time.Duration, send func() error) error {
+	var lastErr error
+	for attempt := 0; attempt <= len(backoffs); attempt++ {
+		err := send()
+		if err == nil {
+			return nil
+		}
+		lastErr = err
+		msg := strings.ToLower(err.Error())
+		// Never retry permanent formatting or Telegram permission errors.
+		if strings.Contains(msg, "invalid html") ||
+			strings.Contains(msg, "user_is_blocked") ||
+			strings.Contains(msg, "chat_write_forbidden") ||
+			strings.Contains(msg, "peer_id_invalid") {
+			return err
+		}
+		if attempt == len(backoffs) {
+			break
+		}
+		t := time.NewTimer(backoffs[attempt])
+		select {
+		case <-ctx.Done():
+			t.Stop()
+			return lastErr
+		case <-t.C:
+		}
+	}
+	return lastErr
 }
 
 func (e *Engine) setAdminInputState(userID int64, state string) {

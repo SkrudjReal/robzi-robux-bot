@@ -51,3 +51,28 @@ func TestUpdateSessionCause(t *testing.T) {
 		}
 	}
 }
+
+func TestRetrySendHandlesTransientReconnectAndStopsOnPermanent(t *testing.T) {
+	// 1. Transient MTProto reconnect error succeeds on retry
+	calls := 0
+	err := retrySend(t.Context(), []time.Duration{time.Millisecond, time.Millisecond}, func() error {
+		calls++
+		if calls < 2 {
+			return errors.New("gtg: client lifecycle failed")
+		}
+		return nil
+	})
+	if err != nil || calls != 2 {
+		t.Fatalf("expected success on 2nd attempt, got err=%v calls=%d", err, calls)
+	}
+
+	// 2. Permanent HTML error does not retry
+	calls = 0
+	err = retrySend(t.Context(), []time.Duration{time.Millisecond, time.Millisecond}, func() error {
+		calls++
+		return errors.New("rich: parse html: gtg: invalid HTML message")
+	})
+	if err == nil || calls != 1 {
+		t.Fatalf("expected immediate stop on permanent error, got err=%v calls=%d", err, calls)
+	}
+}
